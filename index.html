@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0a24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Conf. Cartela" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>Conferência de Cartela — Bingo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-purple"></div>
+    <div class="ambient-orb orb-magenta"></div>
+    <div class="ambient-orb orb-gold"></div>
+  </div>
+
+  <!-- ================= TELA 1: MONTAR / SELECIONAR CARTELAS ================= -->
+  <div id="setupScreen" class="screen setup-screen active">
+    <header class="setup-header">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">🎯</div>
+        <div>
+          <h1 class="brand-title">CONFERÊNCIA DE CARTELA</h1>
+          <p class="brand-sub">Crie de 1 a 6 cartelas ou escolha um dos modelos prontos (30 a 90 bolas) e acompanhe o sorteio</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnAppleHelp" type="button" class="btn btn-ghost btn-sm" title="Como instalar no iPhone, iPad, Android e PC">
+          📱 Instalar / Apple
+        </button>
+        <button id="btnResumePlay" type="button" class="btn btn-accent btn-sm hidden">
+          ▶ Voltar ao Jogo
+        </button>
+      </div>
+    </header>
+
+    <main class="setup-main">
+      <!-- Abas de Modo -->
+      <div class="mode-tabs" role="tablist" aria-label="Modo de entrada das cartelas">
+        <button id="tabManual" type="button" class="mode-tab active" role="tab" aria-selected="true">
+          <span class="tab-ico">✏️</span>
+          <span>
+            <strong>Criar Manualmente</strong>
+            <small>Digitar 1 a 6 cartelas (limite de bolas, linhas e colunas)</small>
+          </span>
+        </button>
+        <button id="tabFile" type="button" class="mode-tab" role="tab" aria-selected="false">
+          <span class="tab-ico">📂</span>
+          <span>
+            <strong>Modelos Prontos / Arquivo</strong>
+            <small>30, 45, 50, 60, 65, 75, 90 em anexo ou .xlsx / .csv</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- ===== PAINEL 1: CRIAR MANUALMENTE ===== -->
+      <section id="panelManual" class="panel active" aria-labelledby="tabManual">
+        <div class="toolbar-card">
+          <div class="control-group">
+            <label class="control-label">Qtd. de Cartelas (máx. 6)</label>
+            <div id="manualCountGroup" class="pill-group" role="group" aria-label="Quantidade de cartelas">
+              <button type="button" class="pill-btn" data-count="1">1</button>
+              <button type="button" class="pill-btn" data-count="2">2</button>
+              <button type="button" class="pill-btn" data-count="3">3</button>
+              <button type="button" class="pill-btn" data-count="4">4</button>
+              <button type="button" class="pill-btn" data-count="5">5</button>
+              <button type="button" class="pill-btn" data-count="6">6</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Qtd. de Bolas (Limite)</label>
+            <div id="manualMaxBallsGroup" class="pill-group" role="group" aria-label="Quantidade de bolas permitidas">
+              <button type="button" class="pill-btn ball-limit-btn" data-balls="30">30</button>
+              <button type="button" class="pill-btn ball-limit-btn" data-balls="45">45</button>
+              <button type="button" class="pill-btn ball-limit-btn" data-balls="50">50</button>
+              <button type="button" class="pill-btn ball-limit-btn" data-balls="60">60</button>
+              <button type="button" class="pill-btn ball-limit-btn" data-balls="65">65</button>
+              <button type="button" class="pill-btn ball-limit-btn" data-balls="75">75</button>
+              <button type="button" class="pill-btn ball-limit-btn" data-balls="90">90</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="manualRowsInput">Linhas</label>
+            <div class="stepper">
+              <button id="btnRowsDec" type="button" class="step-btn" aria-label="Diminuir linhas">−</button>
+              <input id="manualRowsInput" type="number" min="1" max="6" value="3" class="step-val" />
+              <button id="btnRowsInc" type="button" class="step-btn" aria-label="Aumentar linhas">+</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="manualColsInput">Colunas</label>
+            <div class="stepper">
+              <button id="btnColsDec" type="button" class="step-btn" aria-label="Diminuir colunas">−</button>
+              <input id="manualColsInput" type="number" min="1" max="9" value="5" class="step-val" />
+              <button id="btnColsInc" type="button" class="step-btn" aria-label="Aumentar colunas">+</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Modelos Rápidos</label>
+            <div class="pill-group">
+              <button type="button" class="pill-btn preset-btn" data-rows="2" data-cols="5">2×5 (10)</button>
+              <button type="button" class="pill-btn preset-btn" data-rows="3" data-cols="5">3×5 (15)</button>
+              <button type="button" class="pill-btn preset-btn" data-rows="4" data-cols="5">4×5 (20)</button>
+              <button type="button" class="pill-btn preset-btn" data-rows="5" data-cols="5">5×5 (25)</button>
+              <button type="button" class="pill-btn preset-btn" data-rows="6" data-cols="5">6×5 (30)</button>
+            </div>
+          </div>
+
+          <div class="control-actions">
+            <button id="btnFillExample" type="button" class="btn btn-ghost btn-sm" title="Preencher números aleatórios para testar">
+              🎲 Preencher Exemplo
+            </button>
+            <button id="btnClearManual" type="button" class="btn btn-danger-ghost btn-sm">
+              🗑️ Limpar Tudo
+            </button>
+          </div>
+        </div>
+
+        <p class="hint-line">
+          💡 Digite os números de <strong>1 até <span id="hintMaxBalls">90</span></strong> sem repetir dentro da mesma cartela (ao digitar 2 dígitos ou apertar <kbd>Enter</kbd>, pula para o próximo espaço). Na tela do jogo sempre aparecem 6 espaços para manter o visual alinhado.
+        </p>
+
+        <div id="manualEditorGrid" class="manual-editor-grid"></div>
+
+        <div class="bottom-cta">
+          <div id="manualValidationMsg" class="validation-msg"></div>
+          <button id="btnStartManual" type="button" class="btn btn-primary btn-lg">
+            ▶ INICIAR CONFERÊNCIA NA TELA
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== PAINEL 2: MODELOS PRONTOS / ARQUIVO ===== -->
+      <section id="panelFile" class="panel" aria-labelledby="tabFile">
+        <!-- Modelos embutidos para uso direto sem precisar procurar arquivo no celular/tablet -->
+        <div class="builtin-models-card">
+          <div class="builtin-head">
+            <div>
+              <strong>⚡ Modelos Prontos em Anexo (100% Offline)</strong>
+              <span>Toque para carregar direto no PC, Tablet ou Celular sem precisar procurar arquivo:</span>
+            </div>
+          </div>
+          <div id="builtinModelsGroup" class="builtin-models-grid">
+            <button type="button" class="model-btn" data-model="30" data-script="modelos/m30.js">
+              <strong>30 Bolas</strong>
+              <small>3×5 • 2/série</small>
+            </button>
+            <button type="button" class="model-btn" data-model="45" data-script="modelos/m45.js">
+              <strong>45 Bolas</strong>
+              <small>3×5 • 3/série</small>
+            </button>
+            <button type="button" class="model-btn" data-model="50_3x15" data-script="modelos/m50_3x15.js">
+              <strong>50 (3×15)</strong>
+              <small>3×5 • 3/série</small>
+            </button>
+            <button type="button" class="model-btn" data-model="50_5x10" data-script="modelos/m50_5x10.js">
+              <strong>50 (5×10)</strong>
+              <small>2×5 • 5/série</small>
+            </button>
+            <button type="button" class="model-btn" data-model="60" data-script="modelos/m60.js">
+              <strong>60 Bolas</strong>
+              <small>3×5 • 4/série</small>
+            </button>
+            <button type="button" class="model-btn" data-model="65" data-script="modelos/m65.js">
+              <strong>65 Bolas</strong>
+              <small>3×5 • 4/série</small>
+            </button>
+            <button type="button" class="model-btn" data-model="75" data-script="modelos/m75.js">
+              <strong>75 Bolas</strong>
+              <small>3×5 • 5/série</small>
+            </button>
+            <button type="button" class="model-btn" data-model="90" data-script="modelos/m90.js">
+              <strong>90 Bolas</strong>
+              <small>3×5 • 6/série</small>
+            </button>
+          </div>
+        </div>
+
+        <div id="dropZone" class="upload-box">
+          <input id="fileInput" type="file" accept=".xlsx,.csv,.txt" hidden />
+          <div class="upload-content">
+            <div class="upload-ico">📄</div>
+            <div class="upload-text">
+              <strong>Ou carregue sua própria planilha (.xlsx, .csv ou .txt)</strong>
+              <span>Compatível com arquivos do Gerador de Séries ou planilhas próprias.</span>
+            </div>
+            <div class="upload-buttons">
+              <button id="btnPickFile" type="button" class="btn btn-primary">
+                📂 Escolher Arquivo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fileLoadedArea" class="file-loaded-area hidden">
+          <!-- Resumo do arquivo -->
+          <div class="file-summary-bar">
+            <div class="file-badge">
+              <span class="badge-dot"></span>
+              <strong id="fileNameLabel">arquivo.xlsx</strong>
+            </div>
+            <div class="file-stats" id="fileStatsLabel">0 séries • 0 cartelas</div>
+          </div>
+
+          <!-- Escolha de Série e Busca por Nº Cartela (Inicial / Final) -->
+          <div class="series-controls-card">
+            <div class="series-picker">
+              <label class="control-label" for="serieSelect">Escolher Série</label>
+              <div class="serie-nav-row">
+                <button id="btnPrevSerie" type="button" class="step-btn" title="Série anterior">◀</button>
+                <select id="serieSelect" class="select-input"></select>
+                <button id="btnNextSerie" type="button" class="step-btn" title="Próxima série">▶</button>
+              </div>
+            </div>
+
+            <div class="serie-jump-box">
+              <label class="control-label" for="serieJumpInput">Ir para Série Nº</label>
+              <div class="search-row">
+                <input id="serieJumpInput" type="number" min="1" class="text-input num-sm-input" placeholder="Ex: 12" />
+                <button id="btnSerieJump" type="button" class="btn btn-ghost btn-sm">Ir p/ Série</button>
+              </div>
+            </div>
+
+            <div class="series-quick-actions">
+              <button id="btnSelectAllSerie" type="button" class="btn btn-accent btn-sm">
+                ✓ Selecionar Série Inteira
+              </button>
+            </div>
+
+            <div id="ncartelaSearchBox" class="ncartela-range-box">
+              <label class="control-label" for="cardNumStartInput">Cartela Nº Inicial e Final (sem zeros)</label>
+              <div class="range-row">
+                <input id="cardNumStartInput" type="number" min="1" class="text-input num-sm-input" placeholder="Inicial (ex: 15)" />
+                <span class="range-sep">até</span>
+                <input id="cardNumEndInput" type="number" min="1" class="text-input num-sm-input" placeholder="Final (ex: 20)" />
+                <button id="btnSearchCardsRange" type="button" class="btn btn-primary btn-sm">🔍 Selecionar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cartelas da Série Selecionada -->
+          <div class="series-cards-header">
+            <h2 id="serieHeading">Cartelas da Série 1</h2>
+            <span class="serie-tip">Toque ou clique para adicionar/remover (máximo 6 cartelas)</span>
+          </div>
+          <div id="serieCardsList" class="serie-cards-list"></div>
+
+          <!-- Selecionadas (máx 6) -->
+          <div class="selected-tray">
+            <div class="selected-tray-head">
+              <div>
+                <strong>Cartelas Escolhidas para Conferência:</strong>
+                <span id="selectedCountBadge" class="count-pill">0 / 6</span>
+              </div>
+              <button id="btnClearSelected" type="button" class="btn btn-danger-ghost btn-sm">Limpar Seleção</button>
+            </div>
+            <div id="selectedChips" class="selected-chips">
+              <span class="empty-chips">Nenhuma cartela selecionada ainda.</span>
+            </div>
+            <div class="tray-cta">
+              <button id="btnStartFile" type="button" class="btn btn-primary btn-lg" disabled>
+                ▶ ACOMPANHAR BINGO (0 CARTELAS)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= TELA 2: CONFERÊNCIA AO VIVO ================= -->
+  <div id="playScreen" class="screen play-screen">
+    <header class="play-topbar">
+      <div class="play-status-group">
+        <button id="btnBackSetup" type="button" class="btn btn-ghost btn-sm">
+          ← Cartelas
+        </button>
+        <div class="play-metrics">
+          <span id="metricCards" class="metric-pill">0 cartelas</span>
+          <span id="metricMarked" class="metric-pill">0 acesos</span>
+          <span id="metricLines" class="metric-pill metric-line hidden">0 Linhas</span>
+          <span id="metricBingo" class="metric-pill metric-bingo hidden">🏆 BINGO!</span>
+        </div>
+      </div>
+
+      <!-- Opções rápidas de marcação: Digitar número OU Abrir Painel 1..N -->
+      <div class="play-call-controls">
+        <div class="call-input-wrap">
+          <input id="callBallInput" type="text" inputmode="numeric" maxlength="3" class="call-ball-input" placeholder="Digitar nº..." aria-label="Digitar número sorteado" />
+          <button id="btnCallBall" type="button" class="btn btn-primary btn-sm" title="Marcar este número em todas as cartelas">
+            ✓ Marcar
+          </button>
+        </div>
+        <button id="btnOpenBallBoard" type="button" class="btn btn-accent btn-sm" title="Abrir tela grande de bolas para clicar e marcar">
+          🎱 Painel 1–90
+        </button>
+      </div>
+
+      <div class="play-actions">
+        <button id="btnUndo" type="button" class="btn btn-ghost btn-sm" title="Desfazer último toque" disabled>
+          ↩ Desfazer
+        </button>
+        <button id="btnResetMarks" type="button" class="btn btn-ghost btn-sm" title="Apagar todos os números para nova rodada">
+          🔄 Zerar
+        </button>
+        <button id="btnToggleSound" type="button" class="btn btn-ghost btn-sm" title="Ligar/desligar som ao marcar">
+          🔊 Som
+        </button>
+        <button id="btnFullscreen" type="button" class="btn btn-ghost btn-sm hide-ios" title="Tela cheia">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <main id="cardsBoard" class="cards-board" data-count="6"></main>
+  </div>
+
+  <!-- ================= MODAL: PAINEL GRANDE DE BOLAS (1 a N) ================= -->
+  <div id="ballBoardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ballBoardTitle">
+    <div class="modal-card modal-ball-board">
+      <div class="modal-head">
+        <div>
+          <h2 id="ballBoardTitle">🎱 Painel de Bolas (1 a 30)</h2>
+          <p id="ballBoardSub" class="ball-board-sub">Toque no número sorteado: ele apaga aqui e marca automaticamente nas cartelas.</p>
+        </div>
+        <button id="btnCloseBallBoard" type="button" class="btn btn-ghost btn-sm">✕ Fechar</button>
+      </div>
+
+      <div class="ball-board-toolbar">
+        <div class="ball-board-ranges" role="group" aria-label="Quantidade de bolas do painel">
+          <span class="range-label">Bolas:</span>
+          <button type="button" class="pill-btn pill-xs board-range-btn" data-balls="30">30</button>
+          <button type="button" class="pill-btn pill-xs board-range-btn" data-balls="45">45</button>
+          <button type="button" class="pill-btn pill-xs board-range-btn" data-balls="50">50</button>
+          <button type="button" class="pill-btn pill-xs board-range-btn" data-balls="60">60</button>
+          <button type="button" class="pill-btn pill-xs board-range-btn" data-balls="65">65</button>
+          <button type="button" class="pill-btn pill-xs board-range-btn" data-balls="75">75</button>
+          <button type="button" class="pill-btn pill-xs board-range-btn" data-balls="90">90</button>
+        </div>
+
+        <label class="auto-close-toggle">
+          <input id="chkAutoCloseBallBoard" type="checkbox" />
+          <span>Fechar ao clicar</span>
+        </label>
+
+        <span id="ballBoardStatus" class="ball-board-status">0 / 30 sorteadas</span>
+      </div>
+
+      <div id="ballBoardGrid" class="ball-board-grid"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INSTALAR / APPLE / CELULAR ================= -->
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="installModalTitle">📱 Usar no Celular, Tablet e PC</h2>
+        <button id="btnCloseModal" type="button" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-block">
+          <h3>🍎 iPhone / iPad (Apple iOS / iPadOS)</h3>
+          <ol>
+            <li>Abra este endereço no navegador <strong>Safari</strong> (pelo link da rede Wi-Fi mostrado no programa do PC, ou hospedado).</li>
+            <li>Toque no botão <strong>Compartilhar</strong> (ícone de quadrado com seta para cima).</li>
+            <li>Toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
+            <li>O ícone do app aparece na sua tela e funciona em <strong>tela cheia e offline</strong>!</li>
+          </ol>
+        </div>
+        <div class="guide-block">
+          <h3>🤖 Android (Celular / Tablet)</h3>
+          <p>Instale o arquivo <strong>ConferenciaCartela.apk</strong> diretamente no aparelho, ou adicione pela opção "Instalar aplicativo" do Chrome.</p>
+        </div>
+        <div class="guide-block">
+          <h3>💻 Windows (PC)</h3>
+          <p>Execute o arquivo <strong>ConferenciaCartela.exe</strong> — ele abre direto em janela própria e ainda mostra o endereço Wi-Fi para você abrir no celular ou tablet da família!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificações -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
